@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -33,7 +34,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repository: BackupRepository
     private lateinit var autoBackupSwitch: SwitchMaterial
     private var latestBackup: File? = null
-    private var pendingCloudFile: File? = null
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -53,24 +53,35 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-    private val createCloudDocument =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
-            val source = pendingCloudFile
-            pendingCloudFile = null
-            if (uri == null || source == null) {
+    // ACTION_OPEN_DOCUMENT_TREE displays installed Storage Access Framework providers,
+    // including cloud providers such as Google Drive and OneDrive when available.
+    private val chooseCloudFolder =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri: Uri? ->
+            val source = latestBackup
+            if (treeUri == null || source == null || !source.isFile) {
                 statusText.setText(R.string.cloud_save_cancelled)
                 return@registerForActivityResult
             }
             lifecycleScope.launch {
+                statusText.setText(R.string.cloud_saving)
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        contentResolver.takePersistableUriPermission(treeUri, flags)
+                        val directory = DocumentFile.fromTreeUri(this@MainActivity, treeUri)
+                            ?: error(getString(R.string.cloud_destination_error))
+                        if (!directory.canWrite()) error(getString(R.string.cloud_destination_error))
+                        val destination = directory.createFile("application/json", source.name)
+                            ?: error(getString(R.string.cloud_destination_error))
+                        contentResolver.openOutputStream(destination.uri, "wt")?.use { output ->
                             source.inputStream().use { input -> input.copyTo(output) }
                         } ?: error(getString(R.string.cloud_destination_error))
+                        destination.name ?: source.name
                     }
                 }
                 statusText.text = result.fold(
-                    onSuccess = { getString(R.string.cloud_save_success) },
+                    onSuccess = { getString(R.string.cloud_save_success_named, it) },
                     onFailure = { getString(R.string.cloud_save_failed, it.localizedMessage ?: getString(R.string.unknown_error)) }
                 )
             }
@@ -112,10 +123,12 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.cloudSaveButton).setOnClickListener {
             val file = latestBackup
-            if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
-            else {
-                pendingCloudFile = file
-                createCloudDocument.launch(file.name)
+            if (file == null || !file.isFile) {
+                statusText.setText(R.string.export_before_cloud)
+            } else {
+                // User selects the actual cloud provider/folder; no app-specific SDK or
+                // account credentials are needed and the app never silently uploads.
+                chooseCloudFolder.launch(null)
             }
         }
 
@@ -143,11 +156,7 @@ class MainActivity : AppCompatActivity() {
                 ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<AutoBackupWorker>().build()
             )
-            enqueueUniquePeriodicWork(
-                AUTO_BACKUP_WORK,
-                ExistingPeriodicWorkPolicy.KEEP,
-                request
-            )
+            enqueueUniquePeriodicWork(AUTO_BACKUP_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
         }
     }
 
@@ -159,6 +168,7 @@ class MainActivity : AppCompatActivity() {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = android.content.ClipData.newUri(contentResolver, file.name, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(sendIntent, getString(R.string.share_backup_title)))
