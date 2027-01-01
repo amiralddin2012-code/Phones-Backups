@@ -54,4 +54,21 @@
     <string name="export_before_share">أنشئ نسخة احتياطية أولاً</string>
     <string name="share_backup_title">مشاركة نسخة Phones-Backups</string>
     <string name="share_failed">تعذرت مشاركة النسخة: %1$s</string>
+    <string name="back_home">العودة للرئيسية</string>
+    <string name="general_settings">الإعدادات العامة</string>
+    <string name="about">حول التطبيق</string>
+    <string name="like_app">أعجبني التطبيق</string>
+    <string name="contact_us">اتصل بنا</string>
+    <string name="share_app">مشاركة التطبيق</string>
+    <string name="backup_destination">خيارات النسخ الاحتياطي</string>
+    <string name="app_theme">مظهر التطبيق</string>
+    <string name="storage_internal">التخزين الداخلي</string>
+    <string name="storage_external">التخزين الخارجي</string>
+    <string name="storage_cloud">التخزين السحابي</string>
+    <string name="theme_system">حسب إعدادات النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="about_message">Phones-Backups\nالإصدار 1.5.1\n\nتطبيق لإنشاء نسخ احتياطية من جهات الاتصال والصور والفيديو والصوت.\nجميع الحقوق محفوظة للمطور pointtech©</string>
+    <string name="contact_subject">التواصل مع مطور Phones-Backups</string>
+    <string name="share_app_text">جرّب تطبيق Phones-Backups للنسخ الاحتياطي.\nhttps://play.google.com/store/apps/details?id=%1$s</string>
 </resources>
