@@ -20,6 +20,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.backupsync.data.BackupRepository
 import com.example.backupsync.worker.AutoBackupWorker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -81,6 +82,14 @@ class MainActivity : AppCompatActivity() {
         repository = BackupRepository(applicationContext)
         statusText = findViewById(R.id.statusText)
         autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
+
+        findViewById<Button>(R.id.settingsButton).setOnClickListener {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_title)
+                .setMessage(R.string.settings_message)
+                .setPositiveButton(R.string.settings_close, null)
+                .show()
+        }
 
         val autoEnabled = getPreferences(MODE_PRIVATE).getBoolean(PREF_AUTO_BACKUP, false)
         autoBackupSwitch.isChecked = autoEnabled
