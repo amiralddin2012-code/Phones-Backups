@@ -14,6 +14,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.backupsync.data.BackupRepository
@@ -41,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private val autoBackupPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
+                autoBackupSwitch.isChecked = true
                 setAutomaticBackupEnabled(true)
                 statusText.setText(R.string.auto_backup_enabled)
             } else {
@@ -125,11 +128,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun scheduleAutomaticBackup() {
         val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(24, TimeUnit.HOURS).build()
-        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
-            AUTO_BACKUP_WORK,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+        WorkManager.getInstance(applicationContext).apply {
+            enqueueUniqueWork(
+                AUTO_BACKUP_WORK + "_initial",
+                ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<AutoBackupWorker>().build()
+            )
+            enqueueUniquePeriodicWork(
+                AUTO_BACKUP_WORK,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
     }
 
     private fun shareBackup(file: File) {
