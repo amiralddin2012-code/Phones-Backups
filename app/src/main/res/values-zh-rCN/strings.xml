@@ -18,4 +18,5 @@
     <string name="about_message">Phones-Backups\n版本 1.5.1\n\n备份联系人、照片、视频和音频。\n版权所有：pointtech©</string>
     <string name="contact_subject">联系 Phones-Backups 开发者</string>
     <string name="share_app_text">试试 Phones-Backups，安全备份您的数据。\nhttps://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="backup_saved_internal">备份已保存在应用内部存储中</string>
 </resources>
