@@ -1,13 +1,22 @@
 <resources>
     <string name="app_name">Phones-Backups</string>
-    <string name="export_contacts">إنشاء نسخة احتياطية من جهات الاتصال</string>
+    <string name="app_tagline">نسخك الاحتياطية… بأمان واطمئنان</string>
+    <string name="hero_title">بياناتك تستحق الحماية</string>
+    <string name="hero_description">أنشئ نسخة من جهات اتصالك واحتفظ بها محلياً أو في وجهة تخزين تختارها.</string>
+    <string name="backup_options">إدارة النسخ الاحتياطي</string>
+    <string name="settings">الإعدادات</string>
+    <string name="settings_title">إعدادات Phones-Backups</string>
+    <string name="settings_message">إصدار التطبيق: 1.3.0\n\nتُحفظ النسخ محلياً، ويمكنك اختيار وجهة سحابية عند التصدير. لا تُرفع بياناتك تلقائياً دون اختيارك.</string>
+    <string name="settings_close">حسناً</string>
+    <string name="footer_caption">حماية بياناتك تبدأ بنسخة احتياطية موثوقة</string>
+    <string name="export_contacts">إنشاء نسخة جهات الاتصال</string>
     <string name="save_to_cloud">حفظ النسخة في التخزين السحابي</string>
     <string name="share_backup">مشاركة النسخة الاحتياطية</string>
     <string name="automatic_backup">النسخ الاحتياطي التلقائي اليومي</string>
-    <string name="automatic_backup_description">ينشئ نسخة محلية من جهات الاتصال كل 24 ساعة عند توفر ظروف تشغيل مناسبة.</string>
+    <string name="automatic_backup_description">إنشاء نسخة محلية كل 24 ساعة عند توفر ظروف تشغيل مناسبة.</string>
     <string name="auto_backup_enabled">تم تفعيل النسخ التلقائي اليومي</string>
     <string name="auto_backup_disabled">تم إيقاف النسخ التلقائي</string>
-    <string name="status_idle">احفظ جهات اتصالك وصدّر نسخة JSON آمنة إلى وجهة تختارها</string>
+    <string name="status_idle">لا توجد عملية قيد التنفيذ حالياً.</string>
     <string name="permission_denied">تم رفض صلاحية قراءة جهات الاتصال</string>
     <string name="exporting">جارٍ إنشاء النسخة الاحتياطية…</string>
     <string name="export_success">تم إنشاء النسخة الاحتياطية: %1$s</string>
