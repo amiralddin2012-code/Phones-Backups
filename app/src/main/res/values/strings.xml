@@ -1,6 +1,21 @@
 <resources>
     <string name="app_name">Phones-Backups</string>
     <string name="app_tagline">نسخك الاحتياطية… بأمان واطمئنان</string>
+    <string name="developer_rights">جميع الحقوق محفوظة للمطور</string>
+    <string name="splash_donation">تبرع لدعم التطبيق ليبقى خالياً من الإعلانات وعمليات الشراء ولكي يستمر تطويره</string>
+    <string name="donate_short">اشتري لي قهوة</string>
+    <string name="donate_settings">اشتري لي قهوة لدعم التطوير</string>
+    <string name="donation_open_failed">تعذر فتح صفحة التبرع</string>
+    <string name="choose_language">اختر لغة التطبيق</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">الإنجليزية</string>
+    <string name="language_french">الفرنسية</string>
+    <string name="language_german">الألمانية</string>
+    <string name="language_spanish">الإسبانية</string>
+    <string name="language_portuguese">البرتغالية</string>
+    <string name="language_chinese">الصينية المبسطة</string>
+    <string name="language_russian">الروسية</string>
+    <string name="language_japanese">اليابانية</string>
     <string name="hero_title">بياناتك تستحق الحماية</string>
     <string name="hero_description">أنشئ نسخاً احتياطية من جهات الاتصال والصور والفيديو والصوت، ثم اختر وجهة التخزين المحلية أو السحابية.</string>
     <string name="backup_options">إدارة النسخ الاحتياطي</string>
