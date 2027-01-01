@@ -138,9 +138,14 @@ class MainActivity : AppCompatActivity() {
             val file = latestBackup
             if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
             else {
-                val savedTree = getSharedPreferences(SettingsActivity.STORAGE_PREFS, MODE_PRIVATE)
-                    .getString(SettingsActivity.KEY_TREE_URI, null)
-                chooseCloudFolder.launch(savedTree?.let { Uri.parse(it) })
+                val storagePrefs = getSharedPreferences(SettingsActivity.STORAGE_PREFS, MODE_PRIVATE)
+                val destination = storagePrefs.getString(SettingsActivity.KEY_DESTINATION, SettingsActivity.DEST_INTERNAL)
+                if (destination == SettingsActivity.DEST_INTERNAL) {
+                    statusText.setText(R.string.backup_saved_internal)
+                } else {
+                    val savedTree = storagePrefs.getString(SettingsActivity.KEY_TREE_URI, null)
+                    chooseCloudFolder.launch(savedTree?.let { Uri.parse(it) })
+                }
             }
         }
         findViewById<android.view.View>(R.id.shareTile).setOnClickListener {
