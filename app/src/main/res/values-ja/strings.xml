@@ -1,4 +1,21 @@
 <resources>
 <string name="app_name">Phones-Backups</string><string name="app_tagline">バックアップを安全に保護</string><string name="developer_rights">著作権は開発者に帰属します</string><string name="splash_donation">広告やアプリ内購入のない状態を維持し、開発を続けるためにアプリを支援してください。</string><string name="donate_short">コーヒーをおごる</string><string name="donate_settings">開発支援のためにコーヒーをおごる</string><string name="donation_open_failed">寄付ページを開けませんでした</string><string name="choose_language">アプリの言語を選択</string><string name="language_arabic">アラビア語</string><string name="language_english">英語</string><string name="language_french">フランス語</string><string name="language_german">ドイツ語</string><string name="language_spanish">スペイン語</string><string name="language_portuguese">ポルトガル語</string><string name="language_chinese">簡体字中国語</string><string name="language_russian">ロシア語</string><string name="language_japanese">日本語</string>
 <string name="hero_title">大切なデータを守りましょう</string><string name="hero_description">連絡先、写真、動画、音声をバックアップし、ローカルまたはクラウド保存先を選択できます。</string><string name="backup_options">バックアップ管理</string><string name="media_backup_title">写真・動画・音声をバックアップ</string><string name="backup_photos">写真をバックアップ</string><string name="backup_videos">動画をバックアップ</string><string name="backup_audio">音声と音楽をバックアップ</string><string name="media_exporting">メディアを収集して ZIP を作成中…</string><string name="media_export_success">メディアアーカイブを作成しました：%1$s</string><string name="media_permission_denied">このメディアへのアクセス許可がありません</string><string name="settings">設定</string><string name="settings_title">Phones-Backups 設定</string><string name="settings_message">バージョン：1.5.1\n\n連絡先、写真、動画、音声をバックアップできます。ファイル選択画面でクラウドサービスを選択してください。データは自動アップロードされません。</string><string name="settings_close">閉じる</string><string name="footer_caption">信頼できるバックアップでデータを保護</string><string name="export_contacts">連絡先をバックアップ</string><string name="save_to_cloud">Google Drive、OneDrive などを選択</string><string name="share_backup">バックアップを共有</string><string name="automatic_backup">毎日の自動バックアップ</string><string name="automatic_backup_description">条件が整っている場合、24 時間ごとに連絡先をローカル保存します。</string><string name="auto_backup_enabled">毎日の自動バックアップが有効です</string><string name="auto_backup_disabled">自動バックアップは無効です</string><string name="status_idle">実行中の処理はありません。</string><string name="permission_denied">連絡先の読み取り権限が拒否されました</string><string name="exporting">バックアップを作成中…</string><string name="export_success">バックアップを作成しました：%1$s</string><string name="export_failed">バックアップに失敗しました：%1$s</string><string name="unknown_error">不明なエラー</string><string name="cloud_save_cancelled">クラウドフォルダーの選択をキャンセルしました</string><string name="cloud_destination_error">選択したフォルダーに書き込めません。プロバイダー、空き容量、権限を確認してください。</string><string name="cloud_saving">選択したフォルダーに保存中…</string><string name="cloud_save_success">クラウドに保存しました</string><string name="cloud_save_success_named">保存しました：%1$s</string><string name="cloud_save_failed">クラウド保存に失敗しました：%1$s</string><string name="export_before_cloud">先にバックアップを作成してください</string><string name="export_before_share">先にバックアップを作成してください</string><string name="share_backup_title">Phones-Backups のバックアップを共有</string><string name="share_failed">共有できませんでした：%1$s</string>
+    <string name="back_home">ホームに戻る</string>
+    <string name="general_settings">一般設定</string>
+    <string name="about">アプリについて</string>
+    <string name="like_app">アプリを評価</string>
+    <string name="contact_us">お問い合わせ</string>
+    <string name="share_app">アプリを共有</string>
+    <string name="backup_destination">バックアップ設定</string>
+    <string name="app_theme">アプリのテーマ</string>
+    <string name="storage_internal">内部ストレージ</string>
+    <string name="storage_external">外部ストレージ</string>
+    <string name="storage_cloud">クラウドストレージ</string>
+    <string name="theme_system">システム設定に従う</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="about_message">Phones-Backups\nバージョン 1.5.1\n\n連絡先、写真、動画、音声をバックアップします。\n著作権所有：pointtech©</string>
+    <string name="contact_subject">Phones-Backups 開発者へのお問い合わせ</string>
+    <string name="share_app_text">Phones-Backups でデータを安全にバックアップ。\nhttps://play.google.com/store/apps/details?id=%1$s</string>
 </resources>
