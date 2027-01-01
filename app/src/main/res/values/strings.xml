@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Phones Backups</string>
+    <string name="export_contacts">تصدير جهات الاتصال (JSON)</string>
+    <string name="status_idle">جاهز لإنشاء نسخة احتياطية من جهات الاتصال</string>
+    <string name="permission_denied">تم رفض صلاحية قراءة جهات الاتصال</string>
+    <string name="exporting">جارٍ إنشاء النسخة الاحتياطية…</string>
+    <string name="export_success">تم إنشاء النسخة الاحتياطية بنجاح:\n%1$s</string>
+    <string name="export_failed">تعذر إنشاء النسخة الاحتياطية: %1$s</string>
+    <string name="unknown_error">خطأ غير معروف</string>
+</resources>
