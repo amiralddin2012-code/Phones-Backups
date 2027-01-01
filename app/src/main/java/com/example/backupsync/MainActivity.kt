@@ -101,6 +101,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val savedTheme = getSharedPreferences(SettingsActivity.STORAGE_PREFS, MODE_PRIVATE)
+            .getInt(SettingsActivity.KEY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        AppCompatDelegate.setDefaultNightMode(savedTheme)
         setContentView(R.layout.activity_main)
         repository = BackupRepository(applicationContext)
         statusText = findViewById(R.id.statusText)
@@ -134,7 +137,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.cloudTile).setOnClickListener {
             val file = latestBackup
             if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
-            else chooseCloudFolder.launch(null)
+            else {
+                val savedTree = getSharedPreferences(SettingsActivity.STORAGE_PREFS, MODE_PRIVATE)
+                    .getString(SettingsActivity.KEY_TREE_URI, null)
+                chooseCloudFolder.launch(savedTree?.let { Uri.parse(it) })
+            }
         }
         findViewById<android.view.View>(R.id.shareTile).setOnClickListener {
             val file = latestBackup
