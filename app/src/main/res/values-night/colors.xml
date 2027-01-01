@@ -1,0 +1,11 @@
+<resources>
+    <color name="phones_backups_icon_background">#07152F</color>
+    <color name="pb_background">#0B1426</color>
+    <color name="pb_surface">#121F35</color>
+    <color name="pb_hero">#123C70</color>
+    <color name="pb_accent">#54D6F5</color>
+    <color name="pb_outline">#263A56</color>
+    <color name="pb_status">#172942</color>
+    <color name="pb_text_primary">#F3F7FF</color>
+    <color name="pb_text_secondary">#A9B9D0</color>
+</resources>
