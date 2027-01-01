@@ -13,9 +13,6 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "1.3.1"
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
     }
 
     // Produce only an ARM64 APK variant; do not generate a universal or 32-bit APK.
