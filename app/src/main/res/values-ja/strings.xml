@@ -18,4 +18,5 @@
     <string name="about_message">Phones-Backups\nバージョン 1.5.1\n\n連絡先、写真、動画、音声をバックアップします。\n著作権所有：pointtech©</string>
     <string name="contact_subject">Phones-Backups 開発者へのお問い合わせ</string>
     <string name="share_app_text">Phones-Backups でデータを安全にバックアップ。\nhttps://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="backup_saved_internal">バックアップはアプリの内部ストレージに保存されています</string>
 </resources>
