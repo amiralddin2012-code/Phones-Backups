@@ -1,10 +1,20 @@
 <resources>
-    <string name="app_name">Phones Backups</string>
-    <string name="export_contacts">تصدير جهات الاتصال (JSON)</string>
-    <string name="status_idle">جاهز لإنشاء نسخة احتياطية من جهات الاتصال</string>
+    <string name="app_name">Phones-Backups</string>
+    <string name="export_contacts">إنشاء نسخة احتياطية من جهات الاتصال</string>
+    <string name="save_to_cloud">حفظ النسخة في التخزين السحابي</string>
+    <string name="share_backup">مشاركة النسخة الاحتياطية</string>
+    <string name="status_idle">احفظ جهات اتصالك وصدّر نسخة JSON آمنة إلى وجهة تختارها</string>
     <string name="permission_denied">تم رفض صلاحية قراءة جهات الاتصال</string>
     <string name="exporting">جارٍ إنشاء النسخة الاحتياطية…</string>
-    <string name="export_success">تم إنشاء النسخة الاحتياطية بنجاح:\n%1$s</string>
+    <string name="export_success">تم إنشاء النسخة الاحتياطية: %1$s</string>
     <string name="export_failed">تعذر إنشاء النسخة الاحتياطية: %1$s</string>
     <string name="unknown_error">خطأ غير معروف</string>
+    <string name="cloud_save_cancelled">تم إلغاء الحفظ السحابي</string>
+    <string name="cloud_destination_error">تعذر فتح وجهة الحفظ</string>
+    <string name="cloud_save_success">تم حفظ النسخة في الوجهة التي اخترتها</string>
+    <string name="cloud_save_failed">فشل الحفظ السحابي: %1$s</string>
+    <string name="export_before_cloud">أنشئ نسخة احتياطية أولاً</string>
+    <string name="export_before_share">أنشئ نسخة احتياطية أولاً</string>
+    <string name="share_backup_title">مشاركة نسخة Phones-Backups</string>
+    <string name="share_failed">تعذرت مشاركة النسخة: %1$s</string>
 </resources>
