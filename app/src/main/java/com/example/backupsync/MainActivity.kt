@@ -2,7 +2,6 @@ package com.example.backupsync
 
 import android.Manifest
 import android.content.Intent
-import android.net.Uri
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -149,7 +148,7 @@ class MainActivity : AppCompatActivity() {
         val content = layoutInflater.inflate(R.layout.dialog_settings, null)
         content.findViewById<TextView>(R.id.settingsAppName).text = getString(R.string.app_name)
         content.findViewById<TextView>(R.id.settingsCopyright).text =
-            getString(R.string.developer_rights) + "\\npointtech©"
+            getString(R.string.developer_rights) + "\npointtech©"
         content.findViewById<Button>(R.id.settingsDonateButton).setOnClickListener { openDonationPage() }
         content.findViewById<Button>(R.id.languageButton).setOnClickListener { showLanguagePicker() }
         MaterialAlertDialogBuilder(this).setView(content)
