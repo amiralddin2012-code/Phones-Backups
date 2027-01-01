@@ -11,11 +11,12 @@ android {
         applicationId = "com.example.backupsync"
         minSdk = 28
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.3.1"
+        versionCode = 6
+        versionName = "1.3.2"
     }
 
-    // Produce only an ARM64 APK variant; do not generate a universal or 32-bit APK.
+    // Keep ABI filtering in one place only. Combining ndk.abiFilters with
+    // splits.abi causes an Android Gradle Plugin configuration error.
     splits {
         abi {
             isEnable = true
