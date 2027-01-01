@@ -111,6 +111,64 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/media_backup_title"
+            android:textColor="@color/pb_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="@color/pb_surface"
+            app:cardCornerRadius="20dp"
+            app:strokeColor="@color/pb_outline"
+            app:strokeWidth="1dp"
+            app:cardElevation="0dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="8dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/photoBackupButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/backup_photos"
+                    android:textColor="@color/pb_text_primary"
+                    app:icon="@android:drawable/ic_menu_gallery"
+                    app:iconTint="@color/pb_accent" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pb_outline" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/videoBackupButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/backup_videos"
+                    android:textColor="@color/pb_text_primary"
+                    app:icon="@android:drawable/ic_media_play"
+                    app:iconTint="@color/pb_accent" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pb_outline" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/audioBackupButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/backup_audio"
+                    android:textColor="@color/pb_text_primary"
+                    app:icon="@android:drawable/ic_lock_silent_mode_off"
+                    app:iconTint="@color/pb_accent" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="26dp"
             android:text="@string/backup_options"
             android:textColor="@color/pb_text_primary"
