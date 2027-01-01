@@ -71,4 +71,5 @@
     <string name="about_message">Phones-Backups\nالإصدار 1.5.1\n\nتطبيق لإنشاء نسخ احتياطية من جهات الاتصال والصور والفيديو والصوت.\nجميع الحقوق محفوظة للمطور pointtech©</string>
     <string name="contact_subject">التواصل مع مطور Phones-Backups</string>
     <string name="share_app_text">جرّب تطبيق Phones-Backups للنسخ الاحتياطي.\nhttps://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="backup_saved_internal">تم حفظ النسخة محلياً في مساحة التطبيق الداخلية</string>
 </resources>
