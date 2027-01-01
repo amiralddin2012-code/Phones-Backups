@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.CompoundButton
@@ -19,6 +20,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.example.backupsync.backup.MediaBackupType
 import com.example.backupsync.data.BackupRepository
 import com.example.backupsync.worker.AutoBackupWorker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -34,11 +36,20 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repository: BackupRepository
     private lateinit var autoBackupSwitch: SwitchMaterial
     private var latestBackup: File? = null
+    private var pendingMediaType: MediaBackupType? = null
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) exportContacts()
             else statusText.setText(R.string.permission_denied)
+        }
+
+    private val mediaPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val type = pendingMediaType
+            pendingMediaType = null
+            if (type != null && hasMediaPermission(type)) exportMedia(type)
+            else statusText.setText(R.string.media_permission_denied)
         }
 
     private val autoBackupPermissionLauncher =
@@ -53,8 +64,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-    // ACTION_OPEN_DOCUMENT_TREE displays installed Storage Access Framework providers,
-    // including cloud providers such as Google Drive and OneDrive when available.
     private val chooseCloudFolder =
         registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri: Uri? ->
             val source = latestBackup
@@ -66,14 +75,15 @@ class MainActivity : AppCompatActivity() {
                 statusText.setText(R.string.cloud_saving)
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                         contentResolver.takePersistableUriPermission(treeUri, flags)
                         val directory = DocumentFile.fromTreeUri(this@MainActivity, treeUri)
                             ?: error(getString(R.string.cloud_destination_error))
                         if (!directory.canWrite()) error(getString(R.string.cloud_destination_error))
-                        val destination = directory.createFile("application/json", source.name)
-                            ?: error(getString(R.string.cloud_destination_error))
+                        val destination = directory.createFile(
+                            if (source.extension.equals("zip", true)) "application/zip" else "application/json",
+                            source.name
+                        ) ?: error(getString(R.string.cloud_destination_error))
                         contentResolver.openOutputStream(destination.uri, "wt")?.use { output ->
                             source.inputStream().use { input -> input.copyTo(output) }
                         } ?: error(getString(R.string.cloud_destination_error))
@@ -120,22 +130,73 @@ class MainActivity : AppCompatActivity() {
             if (hasContactsPermission()) exportContacts()
             else permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
         }
+        findViewById<Button>(R.id.photoBackupButton).setOnClickListener { requestMediaBackup(MediaBackupType.PHOTOS) }
+        findViewById<Button>(R.id.videoBackupButton).setOnClickListener { requestMediaBackup(MediaBackupType.VIDEOS) }
+        findViewById<Button>(R.id.audioBackupButton).setOnClickListener { requestMediaBackup(MediaBackupType.AUDIO) }
 
         findViewById<Button>(R.id.cloudSaveButton).setOnClickListener {
             val file = latestBackup
-            if (file == null || !file.isFile) {
-                statusText.setText(R.string.export_before_cloud)
-            } else {
-                // User selects the actual cloud provider/folder; no app-specific SDK or
-                // account credentials are needed and the app never silently uploads.
-                chooseCloudFolder.launch(null)
-            }
+            if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
+            else chooseCloudFolder.launch(null)
         }
-
         findViewById<Button>(R.id.shareButton).setOnClickListener {
             val file = latestBackup
             if (file == null || !file.isFile) statusText.setText(R.string.export_before_share)
             else shareBackup(file)
+        }
+    }
+
+    private fun requestMediaBackup(type: MediaBackupType) {
+        if (hasMediaPermission(type)) {
+            exportMedia(type)
+            return
+        }
+        pendingMediaType = type
+        val permissions = when {
+            Build.VERSION.SDK_INT >= 34 && type == MediaBackupType.PHOTOS ->
+                arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            Build.VERSION.SDK_INT >= 34 && type == MediaBackupType.VIDEOS ->
+                arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            Build.VERSION.SDK_INT >= 33 && type == MediaBackupType.PHOTOS ->
+                arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+            Build.VERSION.SDK_INT >= 33 && type == MediaBackupType.VIDEOS ->
+                arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+            Build.VERSION.SDK_INT >= 33 ->
+                arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
+            else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        mediaPermissionLauncher.launch(permissions)
+    }
+
+    private fun hasMediaPermission(type: MediaBackupType): Boolean {
+        fun granted(permission: String) =
+            ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+        return when {
+            Build.VERSION.SDK_INT >= 34 && (type == MediaBackupType.PHOTOS || type == MediaBackupType.VIDEOS) ->
+                granted(if (type == MediaBackupType.PHOTOS) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_MEDIA_VIDEO) ||
+                    granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            Build.VERSION.SDK_INT >= 33 -> granted(
+                when (type) {
+                    MediaBackupType.PHOTOS -> Manifest.permission.READ_MEDIA_IMAGES
+                    MediaBackupType.VIDEOS -> Manifest.permission.READ_MEDIA_VIDEO
+                    MediaBackupType.AUDIO -> Manifest.permission.READ_MEDIA_AUDIO
+                }
+            )
+            else -> granted(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun exportMedia(type: MediaBackupType) {
+        statusText.setText(R.string.media_exporting)
+        lifecycleScope.launch {
+            runCatching { repository.exportMedia(type) }
+                .onSuccess { file ->
+                    latestBackup = file
+                    statusText.text = getString(R.string.media_export_success, file.name)
+                }
+                .onFailure {
+                    statusText.text = getString(R.string.export_failed, it.localizedMessage ?: getString(R.string.unknown_error))
+                }
         }
     }
 
@@ -151,22 +212,16 @@ class MainActivity : AppCompatActivity() {
     private fun scheduleAutomaticBackup() {
         val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(24, TimeUnit.HOURS).build()
         WorkManager.getInstance(applicationContext).apply {
-            enqueueUniqueWork(
-                AUTO_BACKUP_WORK + "_initial",
-                ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<AutoBackupWorker>().build()
-            )
+            enqueueUniqueWork(AUTO_BACKUP_WORK + "_initial", ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<AutoBackupWorker>().build())
             enqueueUniquePeriodicWork(AUTO_BACKUP_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
         }
     }
 
     private fun shareBackup(file: File) {
         runCatching {
-            val uri = FileProvider.getUriForFile(
-                this, "${applicationContext.packageName}.fileprovider", file
-            )
+            val uri = FileProvider.getUriForFile(this, "${applicationContext.packageName}.fileprovider", file)
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/json"
+                type = if (file.extension.equals("zip", true)) "application/zip" else "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 clipData = android.content.ClipData.newUri(contentResolver, file.name, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
