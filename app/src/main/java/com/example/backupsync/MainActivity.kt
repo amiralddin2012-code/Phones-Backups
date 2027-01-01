@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
     private fun shareBackup(file: File) {
         runCatching {
             val uri = FileProvider.getUriForFile(
-                this, "${BuildConfig.APPLICATION_ID}.fileprovider", file
+                this, "${applicationContext.packageName}.fileprovider", file
             )
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
