@@ -3,6 +3,10 @@
     <string name="export_contacts">إنشاء نسخة احتياطية من جهات الاتصال</string>
     <string name="save_to_cloud">حفظ النسخة في التخزين السحابي</string>
     <string name="share_backup">مشاركة النسخة الاحتياطية</string>
+    <string name="automatic_backup">النسخ الاحتياطي التلقائي اليومي</string>
+    <string name="automatic_backup_description">ينشئ نسخة محلية من جهات الاتصال كل 24 ساعة عند توفر ظروف تشغيل مناسبة.</string>
+    <string name="auto_backup_enabled">تم تفعيل النسخ التلقائي اليومي</string>
+    <string name="auto_backup_disabled">تم إيقاف النسخ التلقائي</string>
     <string name="status_idle">احفظ جهات اتصالك وصدّر نسخة JSON آمنة إلى وجهة تختارها</string>
     <string name="permission_denied">تم رفض صلاحية قراءة جهات الاتصال</string>
     <string name="exporting">جارٍ إنشاء النسخة الاحتياطية…</string>
