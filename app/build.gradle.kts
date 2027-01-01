@@ -11,14 +11,20 @@ android {
         applicationId = "com.example.backupsync"
         minSdk = 28
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3.0"
-    }
-
-    // This application is intentionally distributed for 64-bit ARM devices only.
-    defaultConfig {
+        versionCode = 5
+        versionName = "1.3.1"
         ndk {
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    // Produce only an ARM64 APK variant; do not generate a universal or 32-bit APK.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
