@@ -28,7 +28,7 @@
     <string name="media_permission_denied">لم تُمنح صلاحية الوصول إلى هذا النوع من الوسائط</string>
     <string name="settings">الإعدادات</string>
     <string name="settings_title">إعدادات Phones-Backups</string>
-    <string name="settings_message">إصدار التطبيق: 1.5.0\n\nيدعم التطبيق نسخ جهات الاتصال والصور والفيديو والصوت. اختر مجلد التخزين السحابي من نافذة مزوّدي الملفات على هاتفك. لا تُرفع بياناتك تلقائياً دون اختيارك.</string>
+    <string name="settings_message">إصدار التطبيق: 1.5.1\n\nيدعم التطبيق نسخ جهات الاتصال والصور والفيديو والصوت. اختر مجلد التخزين السحابي من نافذة مزوّدي الملفات على هاتفك. لا تُرفع بياناتك تلقائياً دون اختيارك.</string>
     <string name="settings_close">حسناً</string>
     <string name="footer_caption">حماية بياناتك تبدأ بنسخة احتياطية موثوقة</string>
     <string name="export_contacts">إنشاء نسخة جهات الاتصال</string>
