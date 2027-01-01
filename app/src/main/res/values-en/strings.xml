@@ -18,5 +18,5 @@
     <string name="about_message">Phones-Backups\nVersion 1.5.2\n\nBack up contacts, photos, videos and audio.\nAll rights reserved to pointtech©</string>
     <string name="contact_subject">Contact Phones-Backups developer</string>
     <string name="share_app_text">Try Phones-Backups for secure backups.\nhttps://play.google.com/store/apps/details?id=%1$s</string>
-    <string name="backup_saved_internal">Backup is already stored in the app's internal storage</string>
+    <string name="backup_saved_internal">Backup is already stored in application internal storage</string>
 </resources>
