@@ -6,21 +6,29 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
+import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.example.backupsync.data.BackupRepository
+import com.example.backupsync.worker.AutoBackupWorker
+import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private lateinit var statusText: TextView
     private lateinit var repository: BackupRepository
+    private lateinit var autoBackupSwitch: SwitchMaterial
     private var latestBackup: File? = null
     private var pendingCloudFile: File? = null
 
@@ -28,6 +36,17 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) exportContacts()
             else statusText.setText(R.string.permission_denied)
+        }
+
+    private val autoBackupPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                setAutomaticBackupEnabled(true)
+                statusText.setText(R.string.auto_backup_enabled)
+            } else {
+                autoBackupSwitch.isChecked = false
+                statusText.setText(R.string.permission_denied)
+            }
         }
 
     private val createCloudDocument =
@@ -58,20 +77,31 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         repository = BackupRepository(applicationContext)
         statusText = findViewById(R.id.statusText)
+        autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
+
+        val autoEnabled = getPreferences(MODE_PRIVATE).getBoolean(PREF_AUTO_BACKUP, false)
+        autoBackupSwitch.isChecked = autoEnabled
+        if (autoEnabled && hasContactsPermission()) scheduleAutomaticBackup()
+
+        autoBackupSwitch.setOnCheckedChangeListener { _: CompoundButton, checked: Boolean ->
+            if (checked && !hasContactsPermission()) {
+                autoBackupSwitch.isChecked = false
+                autoBackupPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            } else {
+                setAutomaticBackupEnabled(checked)
+                statusText.setText(if (checked) R.string.auto_backup_enabled else R.string.auto_backup_disabled)
+            }
+        }
 
         findViewById<Button>(R.id.exportButton).setOnClickListener {
-            val granted = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.READ_CONTACTS
-            ) == PackageManager.PERMISSION_GRANTED
-            if (granted) exportContacts()
+            if (hasContactsPermission()) exportContacts()
             else permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
         }
 
         findViewById<Button>(R.id.cloudSaveButton).setOnClickListener {
             val file = latestBackup
-            if (file == null || !file.isFile) {
-                statusText.setText(R.string.export_before_cloud)
-            } else {
+            if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
+            else {
                 pendingCloudFile = file
                 createCloudDocument.launch(file.name)
             }
@@ -79,10 +109,27 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.shareButton).setOnClickListener {
             val file = latestBackup
-            if (file == null || !file.isFile) {
-                statusText.setText(R.string.export_before_share)
-            } else shareBackup(file)
+            if (file == null || !file.isFile) statusText.setText(R.string.export_before_share)
+            else shareBackup(file)
         }
+    }
+
+    private fun hasContactsPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    private fun setAutomaticBackupEnabled(enabled: Boolean) {
+        getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_AUTO_BACKUP, enabled).apply()
+        if (enabled) scheduleAutomaticBackup()
+        else WorkManager.getInstance(applicationContext).cancelUniqueWork(AUTO_BACKUP_WORK)
+    }
+
+    private fun scheduleAutomaticBackup() {
+        val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(24, TimeUnit.HOURS).build()
+        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+            AUTO_BACKUP_WORK,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
     }
 
     private fun shareBackup(file: File) {
@@ -110,11 +157,13 @@ class MainActivity : AppCompatActivity() {
                     statusText.text = getString(R.string.export_success, file.name)
                 }
                 .onFailure {
-                    statusText.text = getString(
-                        R.string.export_failed,
-                        it.localizedMessage ?: getString(R.string.unknown_error)
-                    )
+                    statusText.text = getString(R.string.export_failed, it.localizedMessage ?: getString(R.string.unknown_error))
                 }
         }
+    }
+
+    companion object {
+        private const val PREF_AUTO_BACKUP = "automatic_contacts_backup"
+        private const val AUTO_BACKUP_WORK = "phones_backups_daily_contacts"
     }
 }
