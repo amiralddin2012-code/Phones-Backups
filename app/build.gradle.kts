@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.backupsync"
         minSdk = 28
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.3.3"
+        versionCode = 8
+        versionName = "1.4.0"
     }
 
     splits {
