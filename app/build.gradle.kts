@@ -5,14 +5,21 @@ plugins {
 
 android {
     namespace = "com.example.backupsync"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.backupsync"
-        minSdk = 26
-        targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        minSdk = 28
+        targetSdk = 36
+        versionCode = 4
+        versionName = "1.3.0"
+    }
+
+    // This application is intentionally distributed for 64-bit ARM devices only.
+    defaultConfig {
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     buildTypes {
