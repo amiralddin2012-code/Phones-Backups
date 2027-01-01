@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
         statusText = findViewById(R.id.statusText)
         autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
 
-        findViewById<Button>(R.id.settingsButton).setOnClickListener { showSettings() }
+        findViewById<Button>(R.id.settingsButton).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         findViewById<Button>(R.id.donateButton).setOnClickListener { openDonationPage() }
 
         val autoEnabled = getPreferences(MODE_PRIVATE).getBoolean(PREF_AUTO_BACKUP, false)
@@ -123,20 +123,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<Button>(R.id.exportButton).setOnClickListener {
+        findViewById<android.view.View>(R.id.exportTile).setOnClickListener {
             if (hasContactsPermission()) exportContacts()
             else permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
         }
-        findViewById<Button>(R.id.photoBackupButton).setOnClickListener { requestMediaBackup(MediaBackupType.PHOTOS) }
-        findViewById<Button>(R.id.videoBackupButton).setOnClickListener { requestMediaBackup(MediaBackupType.VIDEOS) }
-        findViewById<Button>(R.id.audioBackupButton).setOnClickListener { requestMediaBackup(MediaBackupType.AUDIO) }
+        findViewById<android.view.View>(R.id.photoTile).setOnClickListener { requestMediaBackup(MediaBackupType.PHOTOS) }
+        findViewById<android.view.View>(R.id.videoTile).setOnClickListener { requestMediaBackup(MediaBackupType.VIDEOS) }
+        findViewById<android.view.View>(R.id.audioTile).setOnClickListener { requestMediaBackup(MediaBackupType.AUDIO) }
 
-        findViewById<Button>(R.id.cloudSaveButton).setOnClickListener {
+        findViewById<android.view.View>(R.id.cloudTile).setOnClickListener {
             val file = latestBackup
             if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
             else chooseCloudFolder.launch(null)
         }
-        findViewById<Button>(R.id.shareButton).setOnClickListener {
+        findViewById<android.view.View>(R.id.shareTile).setOnClickListener {
             val file = latestBackup
             if (file == null || !file.isFile) statusText.setText(R.string.export_before_share)
             else shareBackup(file)
