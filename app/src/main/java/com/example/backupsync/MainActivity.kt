@@ -2,6 +2,7 @@ package com.example.backupsync
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -11,6 +12,8 @@ import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
@@ -104,13 +107,8 @@ class MainActivity : AppCompatActivity() {
         statusText = findViewById(R.id.statusText)
         autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
 
-        findViewById<Button>(R.id.settingsButton).setOnClickListener {
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.settings_title)
-                .setMessage(R.string.settings_message)
-                .setPositiveButton(R.string.settings_close, null)
-                .show()
-        }
+        findViewById<Button>(R.id.settingsButton).setOnClickListener { showSettings() }
+        findViewById<Button>(R.id.donateButton).setOnClickListener { openDonationPage() }
 
         val autoEnabled = getPreferences(MODE_PRIVATE).getBoolean(PREF_AUTO_BACKUP, false)
         autoBackupSwitch.isChecked = autoEnabled
@@ -144,6 +142,39 @@ class MainActivity : AppCompatActivity() {
             if (file == null || !file.isFile) statusText.setText(R.string.export_before_share)
             else shareBackup(file)
         }
+    }
+
+
+    private fun showSettings() {
+        val content = layoutInflater.inflate(R.layout.dialog_settings, null)
+        content.findViewById<TextView>(R.id.settingsAppName).text = getString(R.string.app_name)
+        content.findViewById<TextView>(R.id.settingsCopyright).text =
+            getString(R.string.developer_rights) + "\\npointtech©"
+        content.findViewById<Button>(R.id.settingsDonateButton).setOnClickListener { openDonationPage() }
+        content.findViewById<Button>(R.id.languageButton).setOnClickListener { showLanguagePicker() }
+        MaterialAlertDialogBuilder(this).setView(content)
+            .setPositiveButton(R.string.settings_close, null).show()
+    }
+
+    private fun showLanguagePicker() {
+        val codes = arrayOf("ar", "en", "fr", "de", "es", "pt", "zh-CN", "ru", "ja")
+        val labels = arrayOf(
+            getString(R.string.language_arabic), getString(R.string.language_english),
+            getString(R.string.language_french), getString(R.string.language_german),
+            getString(R.string.language_spanish), getString(R.string.language_portuguese),
+            getString(R.string.language_chinese), getString(R.string.language_russian),
+            getString(R.string.language_japanese)
+        )
+        MaterialAlertDialogBuilder(this).setTitle(R.string.choose_language)
+            .setItems(labels) { _, which ->
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(codes[which]))
+            }.show()
+    }
+
+    private fun openDonationPage() {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.buymeacoffee.com/")))
+        }.onFailure { statusText.text = getString(R.string.donation_open_failed) }
     }
 
     private fun requestMediaBackup(type: MediaBackupType) {
