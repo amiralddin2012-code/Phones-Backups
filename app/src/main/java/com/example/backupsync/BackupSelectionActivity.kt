@@ -181,7 +181,8 @@ class BackupSelectionActivity : AppCompatActivity() {
                 val id = cursor.getLong(idCol)
                 val uri = ContentUris.withAppendedId(collection, id)
                 output.add(Item(uri.toString(), cursor.getString(nameCol) ?: "$folder-$id",
-                    android.text.format.Formatter.formatShortFileSize(this, cursor.getLong(sizeCol)), uri))
+                    android.text.format.Formatter.formatShortFileSize(this, cursor.getLong(sizeCol)), uri,
+                    mimeType = contentResolver.getType(uri)))
             }
         }
         return output
@@ -245,6 +246,16 @@ class BackupSelectionActivity : AppCompatActivity() {
             val size = (if (mode == "photos" || mode == "videos" || mode == "apps") 64 else 48)
             row.addView(preview, LinearLayout.LayoutParams(size, size))
             if (item.icon != null) preview.setImageDrawable(item.icon)
+            preview.setOnClickListener {
+                val uri = item.uri ?: return@setOnClickListener
+                runCatching {
+                    val mime = item.mimeType ?: contentResolver.getType(uri) ?: if (mode == "photos") "image/*" else if (mode == "videos") "video/*" else "*/*"
+                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                }.onFailure {
+                    MaterialAlertDialogBuilder(this).setMessage(R.string.preview_unavailable)
+                        .setPositiveButton(android.R.string.ok, null).show()
+                }
+            }
             else if (item.uri != null && (mode == "photos" || mode == "videos" ||
                     (mode == "files" && (item.mimeType?.startsWith("image/") == true || item.mimeType?.startsWith("video/") == true)))) {
                 lifecycleScope.launch(Dispatchers.IO) {
