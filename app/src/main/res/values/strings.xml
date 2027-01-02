@@ -32,8 +32,24 @@
     <string name="settings_close">حسناً</string>
     <string name="footer_caption">حماية بياناتك تبدأ بنسخة احتياطية موثوقة</string>
     <string name="export_contacts">إنشاء نسخة جهات الاتصال</string>
-    <string name="save_to_cloud">اختيار Google Drive أو OneDrive أو سحابة أخرى</string>
+    <string name="save_to_cloud">تصدير ومشاركة النسخ الاحتياطية</string>
     <string name="share_backup">مشاركة النسخة الاحتياطية</string>
+    <string name="backup_apps">إنشاء نسخة احتياطية من التطبيقات</string>
+    <string name="backup_in_progress">النسخ الاحتياطي قيد التنفيذ</string>
+    <string name="backup_completed">اكتمل النسخ الاحتياطي</string>
+    <string name="backup_completed_message">تم حفظ النسخة الاحتياطية في مجلد النسخ الاحتياطي: %1$s</string>
+    <string name="backup_failed">تعذر إكمال النسخ الاحتياطي</string>
+    <string name="apps_backup_in_progress">جارٍ جمع ملفات تثبيت التطبيقات وإنشاء الأرشيف…</string>
+    <string name="apps_backup_empty">لم يتم العثور على ملفات APK قابلة للقراءة لإنشاء نسخة من التطبيقات.</string>
+    <string name="export_share_title">تصدير أو مشاركة آخر نسخة احتياطية</string>
+    <string name="app_settings_group">إعدادات التطبيق</string>
+    <string name="themes">الثيمات</string>
+    <string name="theme_ocean">المحيط الأزرق</string>
+    <string name="theme_emerald">الزمرد الأخضر</string>
+    <string name="theme_violet">البنفسجي الملكي</string>
+    <string name="theme_sunset">غروب الشمس</string>
+    <string name="theme_aurora">الشفق القطبي</string>
+    <string name="theme_midnight">منتصف الليل</string>
     <string name="automatic_backup">النسخ الاحتياطي التلقائي اليومي</string>
     <string name="automatic_backup_description">إنشاء نسخة محلية من جهات الاتصال كل 24 ساعة عند توفر ظروف تشغيل مناسبة.</string>
     <string name="auto_backup_enabled">تم تفعيل النسخ التلقائي اليومي</string>
@@ -78,6 +94,11 @@
     <string name="swipe_hint">اسحب إلى اليمين للعودة إلى الشاشة الرئيسية.</string>
     <string name="manage_backup_files">عرض وإدارة ملفات النسخ</string>
     <string name="backup_library_help">تُرتّب النسخ حسب النوع: جهات الاتصال، الصور، الفيديو، والصوت. يمكنك تحديد ملفات متعددة ثم تصديرها أو مشاركتها أو حذفها.</string>
+    <string name="sort_files">فرز</string>
+    <string name="sort_newest">الأحدث أولاً</string>
+    <string name="sort_oldest">الأقدم أولاً</string>
+    <string name="sort_name">الاسم (أ - ي)</string>
+    <string name="sort_largest">الحجم الأكبر أولاً</string>
     <string name="select_all">تحديد الكل</string>
     <string name="export_selected">تصدير</string>
     <string name="delete_selected">حذف</string>
@@ -90,6 +111,7 @@
     <string name="backup_photos_category">الصور</string>
     <string name="backup_videos_category">الفيديو</string>
     <string name="backup_audio_category">الصوت</string>
+    <string name="backup_apps_category">التطبيقات</string>
 
     <string name="app_permissions">أذونات التطبيق</string>
     <string name="permissions_title">أذونات وصلاحيات التطبيق</string>
@@ -116,4 +138,16 @@
     <string name="permission_settings_unavailable">تعذر فتح صفحة إعدادات البطارية على هذا الجهاز.</string>
     <string name="permission_scoped_storage">إدارة الملفات</string>
     <string name="permission_scoped_storage_desc">يستخدم التطبيق منتقي مجلدات Android للوصول إلى مجلد النسخ دون طلب صلاحية الوصول الشامل لكل الملفات.</string>
+
+    <string name="select_backup_items">تحديد عناصر النسخة الاحتياطية</string>
+    <string name="selected_items_count">تم تحديد %1$d من أصل %2$d</string>
+    <string name="no_items_available">لا توجد عناصر متاحة في هذه الفئة.</string>
+    <string name="deselect_all">إلغاء تحديد الكل</string>
+    <string name="create_backup">إنشاء النسخة الاحتياطية</string>
+    <string name="preview_unavailable">تعذر فتح معاينة هذا العنصر على الجهاز.</string>
+    <string name="unknown_file_type">ملف</string>
+    <string name="selected_files_title">الملفات المحددة</string>
+    <string name="selected_files_count">تم تحديد %1$d ملفاً. يمكنك متابعة إنشاء النسخة أو إلغاء العملية.</string>
+    <string name="backup_other_files">نسخ ملفات أخرى</string>
+
 </resources>
