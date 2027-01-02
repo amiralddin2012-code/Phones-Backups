@@ -11,6 +11,12 @@ import android.view.View
 import android.widget.ViewFlipper
 import android.widget.Button
 import android.widget.TextView
+import android.widget.ProgressBar
+import android.widget.LinearLayout
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -119,25 +125,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.videoTile).setOnClickListener { requestMediaBackup(MediaBackupType.VIDEOS) }
         findViewById<android.view.View>(R.id.audioTile).setOnClickListener { requestMediaBackup(MediaBackupType.AUDIO) }
 
-        findViewById<android.view.View>(R.id.cloudTile).setOnClickListener {
-            val file = latestBackup
-            if (file == null || !file.isFile) statusText.setText(R.string.export_before_cloud)
-            else {
-                val storagePrefs = getSharedPreferences(SettingsActivity.STORAGE_PREFS, MODE_PRIVATE)
-                val destination = storagePrefs.getString(SettingsActivity.KEY_DESTINATION, SettingsActivity.DEST_INTERNAL)
-                if (destination == SettingsActivity.DEST_INTERNAL) {
-                    statusText.setText(R.string.backup_saved_internal)
-                } else {
-                    val savedTree = storagePrefs.getString(SettingsActivity.KEY_TREE_URI, null)
-                    chooseCloudFolder.launch(savedTree?.let { Uri.parse(it) })
-                }
-            }
-        }
-        findViewById<android.view.View>(R.id.shareTile).setOnClickListener {
-            val file = latestBackup
-            if (file == null || !file.isFile) statusText.setText(R.string.export_before_share)
-            else shareBackup(file)
-        }
+        findViewById<android.view.View>(R.id.cloudTile).setOnClickListener { showExportShareOptions() }
+        findViewById<android.view.View>(R.id.appsTile).setOnClickListener { exportInstalledApps() }
     }
 
 
@@ -214,15 +203,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun exportMedia(type: MediaBackupType) {
-        statusText.setText(R.string.media_exporting)
+        val progress = showBackupProgress(getString(R.string.media_exporting))
         lifecycleScope.launch {
             runCatching { repository.exportMedia(type) }
                 .onSuccess { file ->
                     latestBackup = file
-                    statusText.text = getString(R.string.media_export_success, file.name)
+                    statusText.text = getString(R.string.backup_completed_message, file.name)
+                    progress.dismiss()
+                    showBackupCompleted(file)
                 }
                 .onFailure {
+                    progress.dismiss()
                     statusText.text = getString(R.string.export_failed, it.localizedMessage ?: getString(R.string.unknown_error))
+                    MaterialAlertDialogBuilder(this@MainActivity).setTitle(R.string.backup_failed)
+                        .setMessage(statusText.text).setPositiveButton(android.R.string.ok, null).show()
                 }
         }
     }
@@ -246,16 +240,113 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun exportContacts() {
-        statusText.setText(R.string.exporting)
+        val progress = showBackupProgress(getString(R.string.exporting))
         lifecycleScope.launch {
             runCatching { repository.exportContactsJson() }
                 .onSuccess { file ->
                     latestBackup = file
-                    statusText.text = getString(R.string.export_success, file.name)
+                    statusText.text = getString(R.string.backup_completed_message, file.name)
+                    progress.dismiss()
+                    showBackupCompleted(file)
                 }
                 .onFailure {
+                    progress.dismiss()
                     statusText.text = getString(R.string.export_failed, it.localizedMessage ?: getString(R.string.unknown_error))
+                    MaterialAlertDialogBuilder(this@MainActivity).setTitle(R.string.backup_failed)
+                        .setMessage(statusText.text).setPositiveButton(android.R.string.ok, null).show()
                 }
+        }
+    }
+
+    private fun showBackupProgress(message: String): androidx.appcompat.app.AlertDialog {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(24, 20, 24, 12)
+            addView(ProgressBar(this@MainActivity).apply { isIndeterminate = true })
+            addView(TextView(this@MainActivity).apply {
+                text = message
+                textSize = 15f
+                setPadding(20, 0, 0, 0)
+            })
+        }
+        return MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.backup_in_progress)
+            .setView(content)
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun showBackupCompleted(file: File) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.backup_completed)
+            .setMessage(getString(R.string.backup_completed_message, file.name))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showExportShareOptions() {
+        val file = latestBackup
+        if (file == null || !file.isFile) {
+            MaterialAlertDialogBuilder(this).setMessage(R.string.export_before_cloud)
+                .setPositiveButton(android.R.string.ok, null).show()
+            return
+        }
+        val choices = arrayOf(getString(R.string.share_selected), getString(R.string.export_selected))
+        MaterialAlertDialogBuilder(this).setTitle(R.string.export_share_title)
+            .setItems(choices) { _, which ->
+                if (which == 0) shareBackup(file) else chooseCloudFolder.launch(null)
+            }.show()
+    }
+
+    private fun exportInstalledApps() {
+        val progress = showBackupProgress(getString(R.string.apps_backup_in_progress))
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val launchIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    val apps = packageManager.queryIntentActivities(launchIntent, 0)
+                        .map { it.activityInfo.applicationInfo }
+                        .distinctBy { it.packageName }
+                        .filter { it.packageName != packageName }
+                    val directory = File(filesDir, "backups").apply { mkdirs() }
+                    val archive = File(directory, "apps_backup_" + System.currentTimeMillis() + ".zip")
+                    var entries = 0
+                    ZipOutputStream(FileOutputStream(archive)).use { zip ->
+                        apps.forEach { app ->
+                            val apkPaths = listOfNotNull(app.sourceDir) + (app.splitSourceDirs?.toList() ?: emptyList())
+                            apkPaths.forEachIndexed { index, path ->
+                                val apk = File(path)
+                                if (apk.isFile && apk.canRead()) {
+                                    val entryName = app.packageName + "/" + (if (index == 0) "base.apk" else "split_" + index + ".apk")
+                                    zip.putNextEntry(ZipEntry(entryName))
+                                    FileInputStream(apk).use { input -> input.copyTo(zip) }
+                                    zip.closeEntry()
+                                    entries++
+                                }
+                            }
+                        }
+                    }
+                    if (entries == 0) {
+                        archive.delete()
+                        error(getString(R.string.apps_backup_empty))
+                    }
+                    archive
+                }
+            }
+            progress.dismiss()
+            result.fold(
+                onSuccess = { file ->
+                    latestBackup = file
+                    statusText.text = getString(R.string.backup_completed_message, file.name)
+                    showBackupCompleted(file)
+                },
+                onFailure = { error ->
+                    statusText.text = getString(R.string.export_failed, error.localizedMessage ?: getString(R.string.unknown_error))
+                    MaterialAlertDialogBuilder(this@MainActivity).setTitle(R.string.backup_failed)
+                        .setMessage(statusText.text).setPositiveButton(android.R.string.ok, null).show()
+                }
+            )
         }
     }
 
