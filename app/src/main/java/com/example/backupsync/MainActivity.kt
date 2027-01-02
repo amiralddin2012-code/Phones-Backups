@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) exportContacts()
+            if (granted) openBackupSelection("contacts")
             else statusText.setText(R.string.permission_denied)
         }
 
@@ -51,7 +51,7 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val type = pendingMediaType
             pendingMediaType = null
-            if (type != null && hasMediaPermission(type)) exportMedia(type)
+            if (type != null && hasMediaPermission(type)) openBackupSelection(type.name.lowercase())
             else statusText.setText(R.string.media_permission_denied)
         }
 
@@ -125,9 +125,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.photoTile).setOnClickListener { requestMediaBackup(MediaBackupType.PHOTOS) }
         findViewById<android.view.View>(R.id.videoTile).setOnClickListener { requestMediaBackup(MediaBackupType.VIDEOS) }
         findViewById<android.view.View>(R.id.audioTile).setOnClickListener { requestMediaBackup(MediaBackupType.AUDIO) }
-
         findViewById<android.view.View>(R.id.cloudTile).setOnClickListener { showExportShareOptions() }
-        findViewById<android.view.View>(R.id.appsTile).setOnClickListener { exportInstalledApps() }
+        findViewById<android.view.View>(R.id.appsTile).setOnClickListener { openBackupSelection("apps") }
+        findViewById<android.view.View>(R.id.filesTile).setOnClickListener { openBackupSelection("files") }
     }
 
 
@@ -161,6 +161,10 @@ class MainActivity : AppCompatActivity() {
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.buymeacoffee.com/")))
         }.onFailure { statusText.text = getString(R.string.donation_open_failed) }
+    }
+
+    private fun openBackupSelection(mode: String) {
+        startActivity(Intent(this, BackupSelectionActivity::class.java).putExtra(BackupSelectionActivity.EXTRA_MODE, mode))
     }
 
     private fun requestMediaBackup(type: MediaBackupType) {
