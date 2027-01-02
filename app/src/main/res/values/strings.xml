@@ -144,6 +144,7 @@
     <string name="no_items_available">لا توجد عناصر متاحة في هذه الفئة.</string>
     <string name="deselect_all">إلغاء تحديد الكل</string>
     <string name="create_backup">إنشاء النسخة الاحتياطية</string>
+    <string name="unknown_file_type">ملف</string>
     <string name="selected_files_title">الملفات المحددة</string>
     <string name="selected_files_count">تم تحديد %1$d ملفاً. يمكنك متابعة إنشاء النسخة أو إلغاء العملية.</string>
     <string name="backup_other_files">نسخ ملفات أخرى</string>
