@@ -72,4 +72,22 @@
     <string name="contact_subject">التواصل مع مطور Phones-Backups</string>
     <string name="share_app_text">جرّب تطبيق Phones-Backups للنسخ الاحتياطي.\nhttps://play.google.com/store/apps/details?id=%1$s</string>
     <string name="backup_saved_internal">تم حفظ النسخة محلياً في مساحة التطبيق الداخلية</string>
+
+    <string name="open_backup_folder">مجلد النسخ الاحتياطية</string>
+    <string name="backup_library_title">مكتبة النسخ الاحتياطية</string>
+    <string name="swipe_hint">اسحب إلى اليمين للعودة إلى الشاشة الرئيسية.</string>
+    <string name="manage_backup_files">عرض وإدارة ملفات النسخ</string>
+    <string name="backup_library_help">تُرتّب النسخ حسب النوع: جهات الاتصال، الصور، الفيديو، والصوت. يمكنك تحديد ملفات متعددة ثم تصديرها أو مشاركتها أو حذفها.</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="export_selected">تصدير</string>
+    <string name="delete_selected">حذف</string>
+    <string name="share_selected">مشاركة</string>
+    <string name="no_backups">لا توجد نسخ احتياطية بعد.</string>
+    <string name="backup_files_count">عدد الملفات: %1$d</string>
+    <string name="confirm_delete">هل تريد حذف الملفات المحددة نهائياً؟</string>
+    <string name="selection_empty">حدد ملفاً واحداً على الأقل.</string>
+    <string name="backup_contacts_category">جهات الاتصال</string>
+    <string name="backup_photos_category">الصور</string>
+    <string name="backup_videos_category">الفيديو</string>
+    <string name="backup_audio_category">الصوت</string>
 </resources>
