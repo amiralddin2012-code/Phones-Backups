@@ -256,7 +256,7 @@ class BackupSelectionActivity : AppCompatActivity() {
                         .setPositiveButton(android.R.string.ok, null).show()
                 }
             }
-            else if (item.uri != null && (mode == "photos" || mode == "videos" ||
+            if (item.uri != null && (mode == "photos" || mode == "videos" ||
                     (mode == "files" && (item.mimeType?.startsWith("image/") == true || item.mimeType?.startsWith("video/") == true)))) {
                 lifecycleScope.launch(Dispatchers.IO) {
                     val bitmap: Bitmap? = runCatching {
