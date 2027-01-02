@@ -331,7 +331,7 @@ class BackupSelectionActivity : AppCompatActivity() {
                                         }
                                     }
                                 } else {
-                                    val uri = item.uri ?: return@forEach
+                                    val uri = item.uri ?: return@forEachIndexed
                                     contentResolver.openInputStream(uri)?.use { input ->
                                         val safeName = item.title.replace(Regex("[\\\\/:*?\"<>|]"), "_")
                                         zip.putNextEntry(ZipEntry("${itemIndex + 1}_$safeName"))
