@@ -106,6 +106,7 @@
     <string name="backup_photos_category">الصور</string>
     <string name="backup_videos_category">الفيديو</string>
     <string name="backup_audio_category">الصوت</string>
+    <string name="backup_apps_category">التطبيقات</string>
 
     <string name="app_permissions">أذونات التطبيق</string>
     <string name="permissions_title">أذونات وصلاحيات التطبيق</string>
