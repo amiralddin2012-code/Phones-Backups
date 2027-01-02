@@ -77,6 +77,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(send, getString(R.string.share_app)))
         }
         findViewById<Button>(R.id.backupDestinationButton).setOnClickListener { showBackupDestinations() }
+        findViewById<Button>(R.id.appPermissionsButton).setOnClickListener { startActivity(Intent(this, AppPermissionsActivity::class.java)) }
         autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
         autoBackupSwitch.isChecked = getSharedPreferences(AUTOMATION_PREFS, MODE_PRIVATE).getBoolean(KEY_AUTO_BACKUP, false)
         autoBackupSwitch.setOnCheckedChangeListener { _, checked ->
