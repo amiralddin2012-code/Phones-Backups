@@ -17,7 +17,7 @@ object AppThemePalette {
         Palette(Color.rgb(247, 243, 255), Color.WHITE, Color.rgb(112, 72, 190), Color.rgb(73, 47, 135)),
         Palette(Color.rgb(255, 246, 239), Color.WHITE, Color.rgb(214, 91, 48), Color.rgb(151, 59, 35)),
         Palette(Color.rgb(239, 248, 249), Color.WHITE, Color.rgb(0, 137, 145), Color.rgb(0, 83, 104)),
-        Palette(Color.rgb(20, 29, 48), Color.rgb(31, 43, 66), Color.rgb(105, 183, 255), Color.rgb(39, 78, 124))
+        Palette(Color.rgb(238, 241, 250), Color.WHITE, Color.rgb(49, 64, 112), Color.rgb(29, 42, 78))
     )
 
     fun apply(activity: Activity, root: View) {
