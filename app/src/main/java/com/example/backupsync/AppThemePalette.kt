@@ -25,7 +25,11 @@ object AppThemePalette {
     fun apply(activity: Activity, root: View) {
         val prefs = activity.getSharedPreferences(SettingsActivity.STORAGE_PREFS, Activity.MODE_PRIVATE)
         val index = prefs.getInt(SettingsActivity.KEY_PALETTE, 0).coerceIn(palettes.indices)
-        val palette = palettes[index]
+        val isDark = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val palette = if (isDark) Palette(
+            Color.rgb(13, 22, 38), Color.rgb(25, 37, 56), Color.rgb(105, 205, 235),
+            Color.rgb(20, 45, 78), Color.rgb(244, 248, 255), Color.rgb(177, 194, 215)
+        ) else palettes[index]
         root.setBackgroundColor(palette.background)
         activity.window.statusBarColor = palette.hero
         activity.window.navigationBarColor = palette.background
@@ -41,7 +45,7 @@ object AppThemePalette {
                     view.setTextColor(palette.text)
                     view.rippleColor = ColorStateList.valueOf(Color.argb(35, Color.red(palette.accent), Color.green(palette.accent), Color.blue(palette.accent)))
                 }
-                is TextView -> view.setTextColor(if (view.textSize <= 13f) palette.secondary else palette.text)
+                is TextView -> if (view.tag != "palette_keep_text") view.setTextColor(if (view.textSize <= 13f) palette.secondary else palette.text)
                 is ImageView -> if (view.tag == "palette_icon") view.imageTintList = ColorStateList.valueOf(palette.accent)
                 is ScrollView -> view.setBackgroundColor(palette.background)
             }
@@ -50,7 +54,7 @@ object AppThemePalette {
             }
         }
         tint(root)
-        listOf(R.id.exportTile, R.id.photoTile, R.id.videoTile, R.id.audioTile, R.id.cloudTile, R.id.appsTile).forEach { id ->
+        listOf(R.id.exportTile, R.id.photoTile, R.id.videoTile, R.id.audioTile, R.id.cloudTile, R.id.appsTile, R.id.filesTile).forEach { id ->
             activity.findViewById<View>(id)?.backgroundTintList =
                 ColorStateList.valueOf(Color.argb(28, Color.red(palette.accent), Color.green(palette.accent), Color.blue(palette.accent)))
         }
