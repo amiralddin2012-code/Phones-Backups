@@ -24,11 +24,13 @@ class AppPermissionsActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.permissionsBackButton).setOnClickListener { finish() }
         findViewById<MaterialButton>(R.id.requestContactsPermission).setOnClickListener { request(arrayOf(Manifest.permission.READ_CONTACTS)) }
         findViewById<MaterialButton>(R.id.requestImagesPermission).setOnClickListener {
-            if (Build.VERSION.SDK_INT >= 33) request(arrayOf(Manifest.permission.READ_MEDIA_IMAGES))
+            if (Build.VERSION.SDK_INT >= 34) request(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
+            else if (Build.VERSION.SDK_INT >= 33) request(arrayOf(Manifest.permission.READ_MEDIA_IMAGES))
             else request(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
         }
         findViewById<MaterialButton>(R.id.requestVideosPermission).setOnClickListener {
-            if (Build.VERSION.SDK_INT >= 33) request(arrayOf(Manifest.permission.READ_MEDIA_VIDEO))
+            if (Build.VERSION.SDK_INT >= 34) request(arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
+            else if (Build.VERSION.SDK_INT >= 33) request(arrayOf(Manifest.permission.READ_MEDIA_VIDEO))
             else request(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
         }
         findViewById<MaterialButton>(R.id.requestAudioPermission).setOnClickListener {
@@ -43,8 +45,7 @@ class AppPermissionsActivity : AppCompatActivity() {
         refreshStatuses()
     }
 
-    override fun onResume() { super.onResume(); if (::statusReady.isInitialized) refreshStatuses() }
-    private lateinit var statusReady: Unit
+    override fun onResume() { super.onResume(); refreshStatuses() }
 
     private fun request(permissions: Array<String>) {
         val missing = permissions.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
