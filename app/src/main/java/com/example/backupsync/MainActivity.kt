@@ -6,6 +6,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
+import android.view.View
+import android.widget.ViewFlipper
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.TextView
@@ -39,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var autoBackupSwitch: SwitchMaterial
     private var latestBackup: File? = null
     private var pendingMediaType: MediaBackupType? = null
+    private var swipeStartX = 0f
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -105,6 +109,24 @@ class MainActivity : AppCompatActivity() {
             .getInt(SettingsActivity.KEY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         AppCompatDelegate.setDefaultNightMode(savedTheme)
         setContentView(R.layout.activity_main)
+        val pages = findViewById<ViewFlipper>(R.id.homePages)
+        pages.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> { swipeStartX = event.x; true }
+                MotionEvent.ACTION_UP -> {
+                    val delta = event.x - swipeStartX
+                    if (kotlin.math.abs(delta) > 72f) {
+                        if (delta < 0 && pages.displayedChild == 0) pages.showNext()
+                        else if (delta > 0 && pages.displayedChild == 1) pages.showPrevious()
+                    }
+                    true
+                }
+                else -> true
+            }
+        }
+        findViewById<View>(R.id.openBackupFolderButton).setOnClickListener { startActivity(Intent(this, BackupFilesActivity::class.java)) }
+        findViewById<View>(R.id.backupPageButton).setOnClickListener { pages.showNext() }
+        findViewById<View>(R.id.backupPageBackButton).setOnClickListener { pages.showPrevious() }
         repository = BackupRepository(applicationContext)
         statusText = findViewById(R.id.statusText)
         autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
