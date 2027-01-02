@@ -30,9 +30,9 @@ object AppThemePalette {
         activity.window.navigationBarColor = palette.background
         fun tint(view: View) {
             when (view) {
-                is MaterialCardView -> view.setCardBackgroundColor(palette.surface)
+                is MaterialCardView -> if (view.tag != "palette_keep") view.setCardBackgroundColor(palette.surface)
                 is MaterialButton -> view.iconTint = ColorStateList.valueOf(palette.accent)
-                is ImageView -> view.imageTintList = ColorStateList.valueOf(palette.accent)
+                is ImageView -> if (view.tag == "palette_icon") view.imageTintList = ColorStateList.valueOf(palette.accent)
                 is ScrollView -> view.setBackgroundColor(palette.background)
             }
             if (view is ViewGroup) {
