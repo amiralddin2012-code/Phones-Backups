@@ -1,6 +1,8 @@
 package com.example.backupsync
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
@@ -8,9 +10,27 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.core.content.ContextCompat
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import com.example.backupsync.worker.AutoBackupWorker
+import com.google.android.material.switchmaterial.SwitchMaterial
+import java.util.concurrent.TimeUnit
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class SettingsActivity : AppCompatActivity() {
+    private lateinit var autoBackupSwitch: SwitchMaterial
+    private val autoBackupPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) setAutomaticBackupEnabled(true) else {
+            autoBackupSwitch.isChecked = false
+            getSharedPreferences(AUTOMATION_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_AUTO_BACKUP, false).apply()
+            MaterialAlertDialogBuilder(this).setMessage(R.string.permission_denied).setPositiveButton(android.R.string.ok, null).show()
+        }
+    }
+
     private val chooseStorageFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri != null) {
             runCatching {
@@ -57,8 +77,30 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(send, getString(R.string.share_app)))
         }
         findViewById<Button>(R.id.backupDestinationButton).setOnClickListener { showBackupDestinations() }
+        autoBackupSwitch = findViewById(R.id.autoBackupSwitch)
+        autoBackupSwitch.isChecked = getSharedPreferences(AUTOMATION_PREFS, MODE_PRIVATE).getBoolean(KEY_AUTO_BACKUP, false)
+        autoBackupSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+                autoBackupSwitch.isChecked = false
+                autoBackupPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            } else setAutomaticBackupEnabled(checked)
+        }
+        if (autoBackupSwitch.isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) scheduleAutomaticBackup()
         findViewById<Button>(R.id.languageButton).setOnClickListener { showLanguagePicker() }
         findViewById<Button>(R.id.themeButton).setOnClickListener { showThemePicker() }
+    }
+
+    private fun setAutomaticBackupEnabled(enabled: Boolean) {
+        getSharedPreferences(AUTOMATION_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_AUTO_BACKUP, enabled).apply()
+        if (enabled) scheduleAutomaticBackup() else WorkManager.getInstance(applicationContext).cancelUniqueWork(AUTO_BACKUP_WORK)
+    }
+
+    private fun scheduleAutomaticBackup() {
+        val periodic = PeriodicWorkRequestBuilder<AutoBackupWorker>(24, TimeUnit.HOURS).build()
+        WorkManager.getInstance(applicationContext).apply {
+            enqueueUniqueWork(AUTO_BACKUP_WORK + "_initial", ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<AutoBackupWorker>().build())
+            enqueueUniquePeriodicWork(AUTO_BACKUP_WORK, ExistingPeriodicWorkPolicy.KEEP, periodic)
+        }
     }
 
     private fun showBackupDestinations() {
@@ -113,5 +155,8 @@ class SettingsActivity : AppCompatActivity() {
         const val DEST_INTERNAL = "internal"
         const val DEST_EXTERNAL = "external"
         const val DEST_CLOUD = "cloud"
+        private const val AUTOMATION_PREFS = "phones_backups_automation"
+        private const val KEY_AUTO_BACKUP = "automatic_contacts_backup"
+        private const val AUTO_BACKUP_WORK = "phones_backups_daily_contacts"
     }
 }
