@@ -5,7 +5,8 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import android.widget.ImageView
+import android.widget.ScrollView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 
@@ -31,11 +32,17 @@ object AppThemePalette {
             when (view) {
                 is MaterialCardView -> view.setCardBackgroundColor(palette.surface)
                 is MaterialButton -> view.iconTint = ColorStateList.valueOf(palette.accent)
+                is ImageView -> view.imageTintList = ColorStateList.valueOf(palette.accent)
+                is ScrollView -> view.setBackgroundColor(palette.background)
             }
             if (view is ViewGroup) {
                 for (i in 0 until view.childCount) tint(view.getChildAt(i))
             }
         }
         tint(root)
+        listOf(R.id.exportTile, R.id.photoTile, R.id.videoTile, R.id.audioTile, R.id.cloudTile, R.id.appsTile).forEach { id ->
+            activity.findViewById<View>(id)?.backgroundTintList =
+                ColorStateList.valueOf(Color.argb(28, Color.red(palette.accent), Color.green(palette.accent), Color.blue(palette.accent)))
+        }
     }
 }
