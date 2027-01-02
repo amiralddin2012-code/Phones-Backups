@@ -94,6 +94,11 @@
     <string name="swipe_hint">اسحب إلى اليمين للعودة إلى الشاشة الرئيسية.</string>
     <string name="manage_backup_files">عرض وإدارة ملفات النسخ</string>
     <string name="backup_library_help">تُرتّب النسخ حسب النوع: جهات الاتصال، الصور، الفيديو، والصوت. يمكنك تحديد ملفات متعددة ثم تصديرها أو مشاركتها أو حذفها.</string>
+    <string name="sort_files">فرز</string>
+    <string name="sort_newest">الأحدث أولاً</string>
+    <string name="sort_oldest">الأقدم أولاً</string>
+    <string name="sort_name">الاسم (أ - ي)</string>
+    <string name="sort_largest">الحجم الأكبر أولاً</string>
     <string name="select_all">تحديد الكل</string>
     <string name="export_selected">تصدير</string>
     <string name="delete_selected">حذف</string>
