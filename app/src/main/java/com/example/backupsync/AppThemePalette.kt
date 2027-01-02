@@ -35,7 +35,7 @@ object AppThemePalette {
         activity.window.navigationBarColor = palette.background
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             @Suppress("DEPRECATION")
-            activity.window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            activity.window.decorView.systemUiVisibility = if (isDark) 0 else android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
         fun tint(view: View) {
             when (view) {
@@ -43,6 +43,7 @@ object AppThemePalette {
                 is MaterialButton -> {
                     view.iconTint = ColorStateList.valueOf(palette.accent)
                     view.setTextColor(palette.text)
+                    view.backgroundTintList = ColorStateList.valueOf(palette.surface)
                     view.rippleColor = ColorStateList.valueOf(Color.argb(35, Color.red(palette.accent), Color.green(palette.accent), Color.blue(palette.accent)))
                 }
                 is TextView -> if (view.tag != "palette_keep_text") view.setTextColor(if (view.textSize <= 13f) palette.secondary else palette.text)
