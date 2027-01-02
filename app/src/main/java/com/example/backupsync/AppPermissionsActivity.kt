@@ -42,6 +42,7 @@ class AppPermissionsActivity : AppCompatActivity() {
             else refreshStatuses()
         }
         findViewById<MaterialButton>(R.id.requestBatteryPermission).setOnClickListener { openBatterySettings() }
+        findViewById<MaterialButton>(R.id.openAppSystemSettings).setOnClickListener { openAppSettings() }
         refreshStatuses()
     }
 
@@ -60,8 +61,8 @@ class AppPermissionsActivity : AppCompatActivity() {
     private fun refreshStatuses() {
         setStatus(R.id.contactsPermissionStatus, granted(Manifest.permission.READ_CONTACTS))
         val legacy = Build.VERSION.SDK_INT <= 32
-        setStatus(R.id.imagesPermissionStatus, granted(if (legacy) Manifest.permission.READ_EXTERNAL_STORAGE else Manifest.permission.READ_MEDIA_IMAGES))
-        setStatus(R.id.videosPermissionStatus, granted(if (legacy) Manifest.permission.READ_EXTERNAL_STORAGE else Manifest.permission.READ_MEDIA_VIDEO))
+        setStatus(R.id.imagesPermissionStatus, granted(if (legacy) Manifest.permission.READ_EXTERNAL_STORAGE else Manifest.permission.READ_MEDIA_IMAGES) || (Build.VERSION.SDK_INT >= 34 && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)))
+        setStatus(R.id.videosPermissionStatus, granted(if (legacy) Manifest.permission.READ_EXTERNAL_STORAGE else Manifest.permission.READ_MEDIA_VIDEO) || (Build.VERSION.SDK_INT >= 34 && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)))
         setStatus(R.id.audioPermissionStatus, granted(if (legacy) Manifest.permission.READ_EXTERNAL_STORAGE else Manifest.permission.READ_MEDIA_AUDIO))
         setStatus(R.id.notificationsPermissionStatus, Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS))
         val power = getSystemService(POWER_SERVICE) as PowerManager
@@ -69,6 +70,11 @@ class AppPermissionsActivity : AppCompatActivity() {
     }
 
     private fun granted(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun openAppSettings() {
+        runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            .onFailure { MaterialAlertDialogBuilder(this).setMessage(R.string.permission_settings_unavailable).setPositiveButton(android.R.string.ok, null).show() }
+    }
 
     private fun openBatterySettings() {
         if (Build.VERSION.SDK_INT < 23) { refreshStatuses(); return }
