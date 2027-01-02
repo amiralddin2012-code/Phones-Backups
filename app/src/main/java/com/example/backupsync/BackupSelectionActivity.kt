@@ -250,7 +250,12 @@ class BackupSelectionActivity : AppCompatActivity() {
                 lifecycleScope.launch(Dispatchers.IO) {
                     val bitmap: Bitmap? = runCatching {
                         if (Build.VERSION.SDK_INT >= 29) contentResolver.loadThumbnail(item.uri, Size(160, 160), null)
-                        else null
+                        else {
+                            val mediaId = ContentUris.parseId(item.uri)
+                            if (mode == "videos" || item.mimeType?.startsWith("video/") == true)
+                                MediaStore.Video.Thumbnails.getThumbnail(contentResolver, mediaId, MediaStore.Video.Thumbnails.MINI_KIND, null)
+                            else MediaStore.Images.Thumbnails.getThumbnail(contentResolver, mediaId, MediaStore.Images.Thumbnails.MINI_KIND, null)
+                        }
                     }.getOrNull()
                     if (bitmap != null) runOnUiThread { preview.setImageBitmap(bitmap) }
                     else runOnUiThread { preview.setImageURI(item.uri) }
