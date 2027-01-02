@@ -138,4 +138,14 @@
     <string name="permission_settings_unavailable">تعذر فتح صفحة إعدادات البطارية على هذا الجهاز.</string>
     <string name="permission_scoped_storage">إدارة الملفات</string>
     <string name="permission_scoped_storage_desc">يستخدم التطبيق منتقي مجلدات Android للوصول إلى مجلد النسخ دون طلب صلاحية الوصول الشامل لكل الملفات.</string>
+
+    <string name="select_backup_items">تحديد عناصر النسخة الاحتياطية</string>
+    <string name="selected_items_count">تم تحديد %1$d من أصل %2$d</string>
+    <string name="no_items_available">لا توجد عناصر متاحة في هذه الفئة.</string>
+    <string name="deselect_all">إلغاء تحديد الكل</string>
+    <string name="create_backup">إنشاء النسخة الاحتياطية</string>
+    <string name="selected_files_title">الملفات المحددة</string>
+    <string name="selected_files_count">تم تحديد %1$d ملفاً. يمكنك متابعة إنشاء النسخة أو إلغاء العملية.</string>
+    <string name="backup_other_files">نسخ ملفات أخرى</string>
+
 </resources>
