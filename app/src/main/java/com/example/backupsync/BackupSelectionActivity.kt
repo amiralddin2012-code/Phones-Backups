@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.util.Size
 import android.view.Gravity
 import android.view.View
@@ -40,7 +41,8 @@ class BackupSelectionActivity : AppCompatActivity() {
         val icon: android.graphics.drawable.Drawable? = null,
         val apkPaths: List<String> = emptyList(),
         val contactId: String? = null,
-        val phone: String? = null
+        val phone: String? = null,
+        val mimeType: String? = null
     )
 
     private lateinit var list: LinearLayout
@@ -55,7 +57,11 @@ class BackupSelectionActivity : AppCompatActivity() {
         } else {
             lifecycleScope.launch {
                 val rows = uris.mapIndexed { index, uri ->
-                    Item(uri.toString(), uri.lastPathSegment?.substringAfterLast('/') ?: "file_$index", uri.toString(), uri)
+                    val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                        if (cursor.moveToFirst()) cursor.getString(0) else null
+                    } ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file_$index"
+                    Item(uri.toString(), name, contentResolver.getType(uri) ?: getString(R.string.unknown_file_type), uri,
+                        mimeType = contentResolver.getType(uri))
                 }
                 items.clear()
                 items.addAll(rows)
@@ -239,7 +245,8 @@ class BackupSelectionActivity : AppCompatActivity() {
             val size = (if (mode == "photos" || mode == "videos" || mode == "apps") 64 else 48)
             row.addView(preview, LinearLayout.LayoutParams(size, size))
             if (item.icon != null) preview.setImageDrawable(item.icon)
-            else if (item.uri != null && (mode == "photos" || mode == "videos")) {
+            else if (item.uri != null && (mode == "photos" || mode == "videos" ||
+                    (mode == "files" && (item.mimeType?.startsWith("image/") == true || item.mimeType?.startsWith("video/") == true)))) {
                 lifecycleScope.launch(Dispatchers.IO) {
                     val bitmap: Bitmap? = runCatching {
                         if (Build.VERSION.SDK_INT >= 29) contentResolver.loadThumbnail(item.uri, Size(160, 160), null)
@@ -310,8 +317,9 @@ class BackupSelectionActivity : AppCompatActivity() {
                         }) }
                         file.writeText(JSONObject().put("formatVersion", 1).put("count", chosen.size).put("contacts", array).toString(2))
                     } else {
+                        var entryCount = 0
                         ZipOutputStream(file.outputStream().buffered()).use { zip ->
-                            chosen.forEach { item ->
+                            chosen.forEachIndexed { itemIndex, item ->
                                 if (mode == "apps") {
                                     item.apkPaths.forEachIndexed { index, path ->
                                         val apk = File(path)
@@ -319,19 +327,22 @@ class BackupSelectionActivity : AppCompatActivity() {
                                             zip.putNextEntry(ZipEntry(item.key + "/" + (if (index == 0) "base.apk" else "split_${index}.apk")))
                                             apk.inputStream().use { it.copyTo(zip) }
                                             zip.closeEntry()
+                                            entryCount++
                                         }
                                     }
                                 } else {
                                     val uri = item.uri ?: return@forEach
                                     contentResolver.openInputStream(uri)?.use { input ->
                                         val safeName = item.title.replace(Regex("[\\\\/:*?\"<>|]"), "_")
-                                        zip.putNextEntry(ZipEntry(safeName))
+                                        zip.putNextEntry(ZipEntry("${itemIndex + 1}_$safeName"))
                                         input.copyTo(zip)
                                         zip.closeEntry()
+                                        entryCount++
                                     }
                                 }
                             }
                         }
+                        if (entryCount == 0) { file.delete(); error(getString(R.string.no_items_available)) }
                     }
                     file
                 }
