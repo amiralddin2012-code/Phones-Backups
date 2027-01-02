@@ -110,11 +110,11 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(savedTheme)
         setContentView(R.layout.activity_main)
         val pages = findViewById<ViewFlipper>(R.id.homePages)
-        pages.setOnTouchListener { _, event ->
+        val swipeListener = View.OnTouchListener { _, event ->
             when (event.action) {
-                MotionEvent.ACTION_DOWN -> { swipeStartX = event.x; true }
+                MotionEvent.ACTION_DOWN -> { swipeStartX = event.rawX; true }
                 MotionEvent.ACTION_UP -> {
-                    val delta = event.x - swipeStartX
+                    val delta = event.rawX - swipeStartX
                     if (kotlin.math.abs(delta) > 72f) {
                         if (delta < 0 && pages.displayedChild == 0) pages.showNext()
                         else if (delta > 0 && pages.displayedChild == 1) pages.showPrevious()
@@ -124,6 +124,8 @@ class MainActivity : AppCompatActivity() {
                 else -> true
             }
         }
+        findViewById<View>(R.id.homePageScroll).setOnTouchListener(swipeListener)
+        findViewById<View>(R.id.libraryPageScroll).setOnTouchListener(swipeListener)
         findViewById<View>(R.id.openBackupFolderButton).setOnClickListener { startActivity(Intent(this, BackupFilesActivity::class.java)) }
         findViewById<View>(R.id.backupPageButton).setOnClickListener { pages.showNext() }
         findViewById<View>(R.id.backupPageBackButton).setOnClickListener { pages.showPrevious() }
