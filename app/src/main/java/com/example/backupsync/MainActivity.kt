@@ -286,7 +286,13 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun findLatestBackup(): File? {
+        val directory = File(filesDir, "backups")
+        return directory.listFiles()?.filter { it.isFile }?.maxByOrNull { it.lastModified() }
+    }
+
     private fun showExportShareOptions() {
+        latestBackup = latestBackup?.takeIf { it.isFile } ?: findLatestBackup()
         val file = latestBackup
         if (file == null || !file.isFile) {
             MaterialAlertDialogBuilder(this).setMessage(R.string.export_before_cloud)
