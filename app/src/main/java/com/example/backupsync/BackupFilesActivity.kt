@@ -72,7 +72,8 @@ class BackupFilesActivity : AppCompatActivity() {
             getString(R.string.backup_contacts_category) to files.filter { it.name.startsWith("contacts_", true) },
             getString(R.string.backup_photos_category) to files.filter { it.name.startsWith("photos_", true) },
             getString(R.string.backup_videos_category) to files.filter { it.name.startsWith("videos_", true) },
-            getString(R.string.backup_audio_category) to files.filter { it.name.startsWith("audio_", true) }
+            getString(R.string.backup_audio_category) to files.filter { it.name.startsWith("audio_", true) },
+            getString(R.string.backup_apps_category) to files.filter { it.name.startsWith("apps_backup_", true) }
         )
         categories.forEach { (title, items) ->
             if (items.isNotEmpty()) {
