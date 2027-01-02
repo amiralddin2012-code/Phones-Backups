@@ -32,7 +32,7 @@
     <string name="settings_close">حسناً</string>
     <string name="footer_caption">حماية بياناتك تبدأ بنسخة احتياطية موثوقة</string>
     <string name="export_contacts">إنشاء نسخة جهات الاتصال</string>
-    <string name="save_to_cloud">اختيار Google Drive أو OneDrive أو سحابة أخرى</string>
+    <string name="save_to_cloud">تصدير ومشاركة النسخ الاحتياطية</string>
     <string name="share_backup">مشاركة النسخة الاحتياطية</string>
     <string name="backup_apps">إنشاء نسخة احتياطية من التطبيقات</string>
     <string name="backup_in_progress">النسخ الاحتياطي قيد التنفيذ</string>
