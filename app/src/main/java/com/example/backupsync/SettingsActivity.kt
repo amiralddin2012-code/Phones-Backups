@@ -48,6 +48,7 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+        AppThemePalette.apply(this, findViewById(android.R.id.content))
         findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
         findViewById<Button>(R.id.aboutButton).setOnClickListener {
             MaterialAlertDialogBuilder(this)
@@ -89,6 +90,7 @@ class SettingsActivity : AppCompatActivity() {
         if (autoBackupSwitch.isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) scheduleAutomaticBackup()
         findViewById<Button>(R.id.languageButton).setOnClickListener { showLanguagePicker() }
         findViewById<Button>(R.id.themeButton).setOnClickListener { showThemePicker() }
+        findViewById<Button>(R.id.themesButton).setOnClickListener { showPalettePicker() }
     }
 
     private fun setAutomaticBackupEnabled(enabled: Boolean) {
@@ -135,6 +137,22 @@ class SettingsActivity : AppCompatActivity() {
         }.show()
     }
 
+    private fun showPalettePicker() {
+        val labels = arrayOf(
+            getString(R.string.theme_ocean), getString(R.string.theme_emerald),
+            getString(R.string.theme_violet), getString(R.string.theme_sunset),
+            getString(R.string.theme_aurora), getString(R.string.theme_midnight)
+        )
+        MaterialAlertDialogBuilder(this).setTitle(R.string.themes).setSingleChoiceItems(
+            labels,
+            getSharedPreferences(STORAGE_PREFS, MODE_PRIVATE).getInt(KEY_PALETTE, 0)
+        ) { dialog, which ->
+            getSharedPreferences(STORAGE_PREFS, MODE_PRIVATE).edit().putInt(KEY_PALETTE, which).apply()
+            AppThemePalette.apply(this, findViewById(android.R.id.content))
+            dialog.dismiss()
+        }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
     private fun showThemePicker() {
         val labels = arrayOf(getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark))
         MaterialAlertDialogBuilder(this).setTitle(R.string.app_theme).setItems(labels) { _, which ->
@@ -153,6 +171,7 @@ class SettingsActivity : AppCompatActivity() {
         const val KEY_DESTINATION = "backup_destination"
         const val KEY_TREE_URI = "backup_tree_uri"
         const val KEY_THEME = "app_theme"
+        const val KEY_PALETTE = "app_theme_palette"
         const val DEST_INTERNAL = "internal"
         const val DEST_EXTERNAL = "external"
         const val DEST_CLOUD = "cloud"
