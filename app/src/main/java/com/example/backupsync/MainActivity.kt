@@ -103,6 +103,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_DOWN) swipeStartX = event.rawX
+        if (event.action == MotionEvent.ACTION_UP) {
+            val delta = event.rawX - swipeStartX
+            val pages = findViewById<ViewFlipper>(R.id.homePages)
+            if (kotlin.math.abs(delta) > 110f) {
+                if (delta < 0 && pages.displayedChild == 0) pages.showNext()
+                else if (delta > 0 && pages.displayedChild == 1) pages.showPrevious()
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val savedTheme = getSharedPreferences(SettingsActivity.STORAGE_PREFS, MODE_PRIVATE)
@@ -110,22 +123,6 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(savedTheme)
         setContentView(R.layout.activity_main)
         val pages = findViewById<ViewFlipper>(R.id.homePages)
-        val swipeListener = View.OnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> { swipeStartX = event.rawX; true }
-                MotionEvent.ACTION_UP -> {
-                    val delta = event.rawX - swipeStartX
-                    if (kotlin.math.abs(delta) > 72f) {
-                        if (delta < 0 && pages.displayedChild == 0) pages.showNext()
-                        else if (delta > 0 && pages.displayedChild == 1) pages.showPrevious()
-                    }
-                    true
-                }
-                else -> true
-            }
-        }
-        findViewById<View>(R.id.homePageScroll).setOnTouchListener(swipeListener)
-        findViewById<View>(R.id.libraryPageScroll).setOnTouchListener(swipeListener)
         findViewById<View>(R.id.openBackupFolderButton).setOnClickListener { startActivity(Intent(this, BackupFilesActivity::class.java)) }
         findViewById<View>(R.id.backupPageButton).setOnClickListener { pages.showNext() }
         findViewById<View>(R.id.backupPageBackButton).setOnClickListener { pages.showPrevious() }
