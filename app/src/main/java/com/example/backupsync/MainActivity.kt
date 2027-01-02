@@ -107,6 +107,7 @@ class MainActivity : AppCompatActivity() {
             .getInt(SettingsActivity.KEY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         AppCompatDelegate.setDefaultNightMode(savedTheme)
         setContentView(R.layout.activity_main)
+        AppThemePalette.apply(this, findViewById(android.R.id.content))
         val pages = findViewById<ViewFlipper>(R.id.homePages)
         findViewById<View>(R.id.openBackupFolderButton).setOnClickListener { startActivity(Intent(this, BackupFilesActivity::class.java)) }
         findViewById<View>(R.id.backupPageButton).setOnClickListener { pages.showNext() }
