@@ -90,4 +90,30 @@
     <string name="backup_photos_category">الصور</string>
     <string name="backup_videos_category">الفيديو</string>
     <string name="backup_audio_category">الصوت</string>
+
+    <string name="app_permissions">أذونات التطبيق</string>
+    <string name="permissions_title">أذونات وصلاحيات التطبيق</string>
+    <string name="permissions_intro">امنح الأذونات التي تحتاجها ميزات النسخ الاحتياطي فقط. يمكنك مراجعة حالة كل إذن وفتحه عند الحاجة.</string>
+    <string name="permission_contacts">جهات الاتصال</string>
+    <string name="permission_contacts_desc">قراءة جهات الاتصال لإنشاء نسخة احتياطية منها.</string>
+    <string name="permission_images">الصور</string>
+    <string name="permission_images_desc">الوصول إلى الصور لإنشاء نسخ احتياطية.</string>
+    <string name="permission_videos">الفيديو</string>
+    <string name="permission_videos_desc">الوصول إلى مقاطع الفيديو لإنشاء نسخ احتياطية.</string>
+    <string name="permission_audio">الصوتيات</string>
+    <string name="permission_audio_desc">الوصول إلى الملفات الصوتية والموسيقى.</string>
+    <string name="permission_notifications">الإشعارات</string>
+    <string name="permission_notifications_desc">إظهار إشعارات حالة النسخ الاحتياطي عند الحاجة.</string>
+    <string name="permission_battery">السماح بالعمل دون تحسين البطارية</string>
+    <string name="permission_battery_desc">يفتح إعداد النظام للسماح بعمل المهام المجدولة بموثوقية أعلى. قد يزيد استهلاك البطارية.</string>
+    <string name="permission_background">العمل في الخلفية</string>
+    <string name="permission_background_desc">يستخدم التطبيق WorkManager للمهام المجدولة. لا يوجد إذن عام يضمن التشغيل الدائم؛ قد تقيّد بعض الشركات المصنعة التشغيل التلقائي.</string>
+    <string name="permission_granted">مسموح</string>
+    <string name="permission_not_granted">غير مسموح</string>
+    <string name="permission_open_settings">إعدادات التطبيق</string>
+    <string name="permission_request">منح الإذن</string>
+    <string name="permission_battery_already">تحسين البطارية معطل لهذا التطبيق بالفعل.</string>
+    <string name="permission_settings_unavailable">تعذر فتح صفحة إعدادات البطارية على هذا الجهاز.</string>
+    <string name="permission_scoped_storage">إدارة الملفات</string>
+    <string name="permission_scoped_storage_desc">يستخدم التطبيق منتقي مجلدات Android للوصول إلى مجلد النسخ دون طلب صلاحية الوصول الشامل لكل الملفات.</string>
 </resources>
