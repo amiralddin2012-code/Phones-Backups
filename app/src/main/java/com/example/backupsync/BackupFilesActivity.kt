@@ -27,6 +27,7 @@ class BackupFilesActivity : AppCompatActivity() {
 
     private val exportFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri != null) {
+            val filesToExport = selected.filter { it.isFile }
             lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
@@ -36,7 +37,7 @@ class BackupFilesActivity : AppCompatActivity() {
                         )
                         val dir = DocumentFile.fromTreeUri(this@BackupFilesActivity, uri)
                             ?: error(getString(R.string.cloud_destination_error))
-                        selected.filter { it.isFile }.forEach { file ->
+                        filesToExport.forEach { file ->
                             val out = dir.createFile(
                                 if (file.extension.equals("zip", true)) "application/zip" else "application/json",
                                 file.name
