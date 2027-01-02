@@ -26,10 +26,16 @@ object AppThemePalette {
         val prefs = activity.getSharedPreferences(SettingsActivity.STORAGE_PREFS, Activity.MODE_PRIVATE)
         val index = prefs.getInt(SettingsActivity.KEY_PALETTE, 0).coerceIn(palettes.indices)
         val isDark = (activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val selectedPalette = palettes[index]
+        val darkAccent = Color.rgb(
+            (Color.red(selectedPalette.accent) + 255) / 2,
+            (Color.green(selectedPalette.accent) + 255) / 2,
+            (Color.blue(selectedPalette.accent) + 255) / 2
+        )
         val palette = if (isDark) Palette(
-            Color.rgb(13, 22, 38), Color.rgb(25, 37, 56), Color.rgb(105, 205, 235),
+            Color.rgb(13, 22, 38), Color.rgb(25, 37, 56), darkAccent,
             Color.rgb(20, 45, 78), Color.rgb(244, 248, 255), Color.rgb(177, 194, 215)
-        ) else palettes[index]
+        ) else selectedPalette
         root.setBackgroundColor(palette.background)
         activity.window.statusBarColor = palette.hero
         activity.window.navigationBarColor = palette.background
